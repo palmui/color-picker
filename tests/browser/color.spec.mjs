@@ -4,7 +4,7 @@ test('opens accessible engine, escape restores focus, readonly blocks interactio
  const trigger=page.locator('.palm-ui-color-picker__trigger'),popup=page.locator('.palm-ui-color-picker__popup');
  await expect(trigger).toHaveAccessibleName('Color #ff0000');await trigger.focus();await page.keyboard.press('Enter');await expect(popup).toBeVisible();
  await expect(popup.locator('.oe-color-sv')).toBeFocused();await page.keyboard.press('Escape');await expect(popup).toHaveCount(0);await expect(trigger).toBeFocused();
- await page.evaluate(()=>window.api.picker.update({readonly:true}));await trigger.click();await expect(popup).toHaveCount(0);
+ await page.evaluate(()=>window.api.picker.update({readonly:true}));await expect(trigger).toHaveAttribute('aria-disabled','true');await trigger.focus();await page.keyboard.press('Enter');await expect(popup).toHaveCount(0);
 });
 test('clear applies null, external update is silent, destroy closes the engine',async({page})=>{
  const trigger=page.locator('.palm-ui-color-picker__trigger'),popup=page.locator('.palm-ui-color-picker__popup');
