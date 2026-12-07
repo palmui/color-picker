@@ -1,0 +1,56 @@
+{
+  "name": "@palmui/color-picker",
+  "version": "0.1.0",
+  "description": "Framework-independent Palm color picker and normalized color contracts",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/palmui/color-picker.git"
+  },
+  "files": [
+    "dist",
+    "src",
+    "styles",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./styles/index.css"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "dependencies": {
+    "@palmui/popover": "^0.1.0"
+  },
+  "peerDependencies": {
+    "@shelamkoff/color-picker": "1.0.0",
+    "@palmui/tokens": "^0.1.0",
+    "@palmui/styles": "^0.1.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "prepack": "npm run build",
+    "test:browser": "playwright test",
+    "serve": "vite --host 127.0.0.1 --port 5174 --strictPort"
+  },
+  "devDependencies": {
+    "@shelamkoff/color-picker": "file:vendor/color-picker-51ed7d8.tgz",
+    "typescript": "5.9.3",
+    "vite": "8.3.6",
+    "@playwright/test": "1.65.0"
+  }
+}

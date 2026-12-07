@@ -1,0 +1,70 @@
+@import '@shelamkoff/color-picker/styles.css';
+
+.palm-ui-color-picker { display: grid; gap: var(--palm-space-2); min-inline-size: 0; }
+.palm-ui-color-picker__trigger { display: flex; align-items: center; gap: var(--palm-space-2); text-align: start; }
+.palm-ui-color-picker__trigger:not(:disabled, [aria-disabled='true']) { cursor: pointer; }
+.palm-ui-color-picker__value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palm-ui-color-picker__chevron { flex: none; margin-inline-start: auto; color: var(--palm-color-text-muted); }
+.palm-ui-color-picker__swatch {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--palm-space-5);
+  block-size: var(--palm-space-5);
+  overflow: hidden;
+  border: var(--palm-control-border-width) solid var(--palm-color-border-default);
+  border-radius: var(--palm-radius-full);
+  background: repeating-conic-gradient(var(--palm-color-bg-surface-raised) 0% 25%, var(--palm-color-bg-surface) 0% 50%) 0 0 / 8px 8px;
+}
+.palm-ui-color-picker__swatch > span { inline-size: 100%; block-size: 100%; }
+.palm-ui-color-picker__swatch--empty { background: var(--palm-color-bg-surface); }
+.palm-ui-color-picker__popup {
+  --oe-bg: var(--palm-color-bg-surface-raised);
+  --oe-border: var(--palm-color-border-default);
+  --oe-border-focus: var(--palm-color-border-field-focus);
+  --oe-text-1: var(--palm-color-text-primary);
+  --oe-text-3: var(--palm-color-text-secondary);
+  --oe-card-hover: var(--palm-dropdown-menu-hover);
+  --oe-success: var(--palm-color-feedback-success);
+  --oe-danger: var(--palm-color-feedback-danger);
+  --oe-font: var(--palm-font-family-sans);
+  --oe-font-mono: var(--palm-font-family-mono);
+  --oe-radius-sm: var(--palm-radius-control);
+}
+.palm-ui-color-picker__content {
+  inline-size: min(20rem, calc(100vw - 2 * var(--palm-dropdown-menu-viewport-margin) - 2 * var(--palm-control-border-width)));
+  padding: var(--palm-space-3);
+}
+.palm-ui-color-picker__content .oe-color-dropdown {
+  position: static;
+  inline-size: 100%;
+  padding: 0;
+  transform: none;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.palm-ui-color-picker__content :is(.oe-color-sv, .oe-color-hue, .oe-color-alpha) {
+  inline-size: 100%;
+  border-radius: var(--palm-radius-control);
+}
+.palm-ui-color-picker__content .oe-color-sv { block-size: clamp(7rem, 26dvh, 11rem); }
+.palm-ui-color-picker__content .oe-color-bottom { gap: var(--palm-space-1); }
+.palm-ui-color-picker__content :is(.oe-color-format, .oe-color-hex, .oe-color-btn) { block-size: var(--palm-space-8); }
+.palm-ui-color-picker__content .oe-color-format { font-size: var(--palm-font-size-xs); }
+.palm-ui-color-picker__content .oe-color-hex { font-size: var(--palm-font-size-sm); }
+.palm-ui-color-picker__content .oe-color-btn { inline-size: var(--palm-space-8); }
+.palm-ui-color-picker__content .oe-color-btn svg {
+  inline-size: var(--palm-space-4);
+  block-size: var(--palm-space-4);
+}
+.palm-ui-color-picker__popup[data-clearable='false'] .oe-color-btn--remove { display: none; }
+@media (pointer: coarse) {
+  .palm-ui-color-picker__content :is(.oe-color-hue, .oe-color-alpha) { block-size: var(--palm-space-6); }
+  .palm-ui-color-picker__content .oe-color-hex { font-size: var(--palm-font-size-base); }
+}
+@media (forced-colors: active) {
+  .palm-ui-color-picker__swatch,
+  .palm-ui-color-picker__content :is(.oe-color-sv, .oe-color-hue, .oe-color-alpha, .oe-color-preview) { forced-color-adjust: none; }
+  .palm-ui-color-picker__content [role='slider']:focus-visible { outline-color: Highlight; }
+}

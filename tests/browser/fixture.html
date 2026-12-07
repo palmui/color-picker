@@ -1,0 +1,5 @@
+<!doctype html><html lang="en" data-palm-theme="midnight"><head><meta charset="utf-8"><title>Color picker</title></head><body><main id="host" style="padding:80px;width:300px"><span id="keep">Keep</span></main><button id="outside">Outside</button><script type="module">
+import {mountColorPicker} from '../../dist/index.js';import '@palmui/tokens/palm.css';import '@palmui/styles/index.css';import '@palmui/popover/dropdown-menu.css';import '../../styles/index.css';
+const events=[],picker=mountColorPicker(document.querySelector('#host'),{label:'Color',value:'#ff0000',clearable:true,onChange:value=>events.push(value)});
+window.api={picker,events};document.body.dataset.ready='true';
+</script></body></html>

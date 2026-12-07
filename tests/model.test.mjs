@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {normalizeColor,colorPickerLabels} from '../dist/index.js';
+test('normalizes existing engine colors and preserves alpha',()=>{assert.equal(normalizeColor('#F00'),'#ff0000');assert.equal(normalizeColor('rgb(0, 0, 255)'),'#0000ff');assert.equal(normalizeColor('not a color'),null);assert.equal(normalizeColor(null),null);assert.equal(normalizeColor('#ff000080'),'#ff000080');});
+test('labels are localized without browser APIs',()=>{assert.equal(colorPickerLabels('ru').empty,'Без цвета');assert.equal(colorPickerLabels('en','Paint').trigger,'Paint');});

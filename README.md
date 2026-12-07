@@ -1,0 +1,3 @@
+# Palm UI Color Picker
+
+`mountColorPicker(host, options)` creates an independent native color field using the retained accessible color engine and Palm popover geometry. `update`, `show`, `close` and `destroy` are available; only apply/remove invokes `onChange`. The model exposes `normalizeColor` and shared localized labels. Use `@palmui/tokens/palm.css`, `@palmui/styles/index.css`, `@palmui/popover/dropdown-menu.css` and `@palmui/color-picker/styles.css`. Install the matching engine peer `@shelamkoff/color-picker` 1.0.0. The pinned development archive preserves the gallery's exact engine revision.
