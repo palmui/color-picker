@@ -27,4 +27,4 @@ SOFTWARE.
 
 ## Color engine
 
-The exact MIT-licensed @shelamkoff/color-picker 1.0.0 archive from the public gallery is retained as a development fixture (Git blob d9e168063f5de753ce907917c2c3ab463f0b9bc2). Upstream: https://github.com/Shelamkoff/color-picker/commit/51ed7d8e242bfa178361945ad0cb283282dffc37. The engine is a peer dependency, not included in the published Palm package.
+The color engine is supplied by the independent MIT-licensed [@shelamkoff/color-picker 1.1.0](https://www.npmjs.com/package/@shelamkoff/color-picker/v/1.1.0) package from npm. It is a peer dependency, not bundled in the Palm UI package.
