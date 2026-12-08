@@ -38,12 +38,13 @@ jobs:
           path: .dependencies/popover
           persist-credentials: false
       - run: |
-          test "$(git hash-object vendor/color-picker-51ed7d8.tgz)" = "d9e168063f5de753ce907917c2c3ab463f0b9bc2"
           (cd .dependencies/tokens && npm pack --pack-destination "$RUNNER_TEMP")
           (cd .dependencies/styles && npm pack --pack-destination "$RUNNER_TEMP")
           (cd .dependencies/core && npm install --ignore-scripts && npm pack --pack-destination "$RUNNER_TEMP")
           (cd .dependencies/popover && npm install --ignore-scripts --no-save "$RUNNER_TEMP/palmui-core-0.1.0.tgz" "$RUNNER_TEMP/palmui-tokens-0.1.0.tgz" && npm pack --pack-destination "$RUNNER_TEMP")
           npm install --ignore-scripts --no-save "$RUNNER_TEMP/palmui-core-0.1.0.tgz" "$RUNNER_TEMP/palmui-tokens-0.1.0.tgz" "$RUNNER_TEMP/palmui-styles-0.1.0.tgz" "$RUNNER_TEMP/palmui-popover-0.1.0.tgz"
+      - name: Verify published engine version
+        run: node --input-type=module -e 'import assert from "node:assert/strict"; import { readFileSync } from "node:fs"; assert.equal(JSON.parse(readFileSync("node_modules/@shelamkoff/color-picker/package.json", "utf8")).version, "1.1.0")'
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser

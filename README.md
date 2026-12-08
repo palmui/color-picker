@@ -6,7 +6,7 @@ Native color input with hue, saturation, opacity, localized labels and a Palm-th
 
 Source-package documentation for 0.1.0; registry availability is not assumed. Obtain compatible source-built archives of tokens, styles, popover and color-picker; the [gallery bootstrap](https://github.com/palmui/palmui.github.io/blob/main/scripts/bootstrap.mjs) records the pinned dependency set and packaging order. Install the matching archives in the consumer application.
 
-Install `@shelamkoff/color-picker` 1.0.0 (the retained compatible engine is `vendor/color-picker-51ed7d8.tgz`). The picker requires the active document; cross-document mounting is unsupported. Include `@palmui/popover/dropdown-menu.css`.
+Install `@shelamkoff/color-picker@^1.1.0` from npm. The picker requires the active document; cross-document mounting is unsupported. Include `@palmui/popover/dropdown-menu.css`.
 
 ```ts
 import '@palmui/tokens/palm.css';
