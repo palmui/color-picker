@@ -36,3 +36,28 @@ for(const action of ['replace','destroy']){
   else await expect(trigger).toHaveCount(0);
  });
 }
+
+test('closed shadow color picker stays open for internal focus and dismisses outside its own root',async({page})=>{
+ const result=await page.evaluate(async()=>{
+   const {mountColorPicker}=await import('/dist/index.js');
+   const outer=document.createElement('div');outer.style.cssText='position:fixed;top:24px;left:24px;z-index:10';
+   document.body.append(outer);
+   const tree=outer.attachShadow({mode:'closed'}),host=document.createElement('div'),sibling=document.createElement('button');
+   const style=document.createElement('style');style.textContent='.palm-ui-color-picker__popup{position:fixed;margin:0}.palm-ui-color-picker__content{width:280px;min-height:120px}';
+   tree.append(style,host,sibling);
+   const picker=mountColorPicker(host,{label:'Shadow color',value:'#ff0000'});
+   const down=element=>element.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,composed:true}));
+   try{
+     picker.show();
+     const open=picker.open,trigger=host.querySelector('button'),panel=host.querySelector('[role=dialog]'),internal=panel?.querySelector('.oe-color-sv');
+     const focused=tree.activeElement===internal,localId=tree.getElementById(panel?.id)===panel;
+     if(internal)down(internal);
+     const retained=picker.open;
+     down(sibling);const siblingClosed=!picker.open;
+     picker.show();down(document.getElementById('outside'));const documentClosed=!picker.open;
+     picker.show();tree.activeElement?.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,composed:true}));
+     return {open,focused,localId,retained,siblingClosed,documentClosed,restored:!picker.open&&tree.activeElement===trigger};
+   }finally{picker.destroy();outer.remove();}
+ });
+ expect(result).toEqual({open:true,focused:true,localId:true,retained:true,siblingClosed:true,documentClosed:true,restored:true});
+});

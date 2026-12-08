@@ -1,5 +1,5 @@
 import { ColorPicker as Engine } from '@shelamkoff/color-picker';
-import { observeAnchoredPosition, showNativePopover, hideNativePopover, type Positioner } from '@palmui/popover';
+import { observeAnchoredPosition, showNativePopover, hideNativePopover, listenOutside, type Positioner } from '@palmui/popover';
 import { normalizeColor, colorPickerLabels, applyColorPickerLabels, type ColorPickerProps } from './model.js';
 export interface NativeColorPickerOptions extends ColorPickerProps{
   value?:string|null|undefined;
@@ -24,13 +24,15 @@ export function mountColorPicker(host:HTMLElement,initial:NativeColorPickerOptio
   const document=host.ownerDocument,root=document.createElement('div'),label=document.createElement('label'),trigger=document.createElement('button');
   // The retained upstream widget uses the global document; do not silently mount it in a different realm.
   if(document!==globalThis.document)throw new TypeError('Color picker requires the active document');
-  let id:string;do{id='palm-color-picker-'+(++sequence);}while(document.getElementById(id+'-trigger')||document.getElementById(id+'-picker'));
+  if(!host.isConnected)throw new Error('Color picker requires a connected host');
+  const tree=host.getRootNode() as Document|ShadowRoot;
+  let id:string;do{id='palm-color-picker-'+(++sequence);}while(tree.getElementById(id+'-trigger')||tree.getElementById(id+'-picker'));
   label.className='palm-ui-field__label';label.htmlFor=id+'-trigger';
   trigger.type='button';trigger.id=label.htmlFor;trigger.className='palm-ui-input palm-ui-color-picker__trigger';trigger.setAttribute('aria-haspopup','dialog');
   const swatch=document.createElement('span'),valueLabel=document.createElement('span');swatch.className='palm-ui-color-picker__swatch';swatch.setAttribute('aria-hidden','true');valueLabel.className='palm-ui-color-picker__value';
   trigger.append(swatch,valueLabel,icon(document,'palm-ui-color-picker__chevron','M6 9l6 6l6 -6',16));root.append(trigger);
   const popup=document.createElement('div'),content=document.createElement('div');popup.id=id+'-picker';popup.className='palm-ui-dropdown-menu palm-ui-color-picker__popup';popup.setAttribute('popover','manual');popup.setAttribute('role','dialog');content.className='palm-ui-dropdown-menu__content palm-ui-color-picker__content';popup.append(content);
-  let options={...initial},value=normalizeColor(initial.value),visible=false,disposed=false,engine:Engine|undefined,positioner:Positioner|undefined;
+  let options={...initial},value=normalizeColor(initial.value),visible=false,disposed=false,engine:Engine|undefined,positioner:Positioner|undefined,removeOutside:(()=>void)|undefined;
   let session=0,revision=0;
   const blocked=()=>Boolean(options.disabled||options.readonly);
   function render(){
@@ -45,9 +47,8 @@ export function mountColorPicker(host:HTMLElement,initial:NativeColorPickerOptio
     if(value){const fill=document.createElement('span');fill.style.backgroundColor=value;swatch.replaceChildren(fill);}else swatch.replaceChildren(icon(document,'','M5 12l14 0',14));
     popup.dataset.clearable=String(Boolean(options.clearable));popup.setAttribute('aria-label',labels.picker);if(engine)applyColorPickerLabels(engine.element,options.locale);
   }
-  function outside(event:Event){const path=event.composedPath();if(!path.includes(trigger)&&!path.includes(popup))close();}
   function key(event:KeyboardEvent){if(event.defaultPrevented||event.key!=='Escape'||event.isComposing)return;event.preventDefault();event.stopPropagation();close(true);}
-  function release(){document.removeEventListener('pointerdown',outside,true);document.removeEventListener('focusin',outside,true);const position=positioner,previous=engine;positioner=undefined;engine=undefined;try{position?.destroy();}finally{previous?.destroy();}}
+  function release(){const outside=removeOutside,position=positioner,previous=engine;removeOutside=undefined;positioner=undefined;engine=undefined;try{outside?.();}finally{try{position?.destroy();}finally{previous?.destroy();}}}
   function close(restoreFocus=false){
     if(!visible)return;visible=false;session++;
     try{release();}finally{hideNativePopover(popup);popup.remove();content.replaceChildren();if(!disposed){render();if(restoreFocus&&trigger.isConnected)trigger.focus({preventScroll:true});}}
@@ -64,7 +65,7 @@ export function mountColorPicker(host:HTMLElement,initial:NativeColorPickerOptio
       if(!current())return;
       const binding=observeAnchoredPosition({anchor:trigger,panel:popup,content,align:'center',tokenPrefix:'dropdown-menu',scrollBehavior:'dismiss',onDismiss:()=>{if(current())close();},onPosition(p){if(!current())return;Object.assign(popup.style,{left:p.left+'px',top:p.top+'px',width:p.width+'px',height:p.height+'px',maxHeight:p.maxHeight+'px',visibility:'visible'});popup.style.setProperty('--palm-anchored-content-max-height',p.contentMaxHeight+'px');}});
       if(!current()){binding.destroy();return;}positioner=binding;
-      document.addEventListener('pointerdown',outside,true);document.addEventListener('focusin',outside,true);
+      removeOutside=listenOutside(root,event=>{if(current())close();});
       engine.element.querySelector<HTMLElement>('.oe-color-sv')?.focus({preventScroll:true});
     }catch(error){if(current())close();throw error;}
   }
